@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ATS Match Analyzer</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.10.377/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pizzip/3.1.5/pizzip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/docxtemplater/3.21.2/docxtemplater.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <style>
+    :root {
+      --primary: #2563eb; /* Professional Blue */
+      --primary-dark: #1e40af;
+      --secondary: #64748b;
+      --bg-body: #f8fafc;
+      --surface: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 12px;
+      --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Inter", sans-serif;
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      line-height: 1.6;
+    }
+
+    /* Layout & Header */
+    .header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 0;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .wrapper {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    .nav-flex {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .brand {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .brand span { color: var(--primary); }
+    .hero {
+      text-align: center;
+      padding: 4rem 0 3rem;
+    }
+    .hero h1 {
+      font-size: 2.5rem;
+      font-weight: 800;
+      margin-bottom: 1rem;
+      color: #0f172a;
+    }
+    .hero p {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* Tabs */
+    .tool-selector {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+    .tool-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 1rem 2rem;
+      border-radius: 50px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .tool-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .tool-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+    }
+
+    /* Main Card */
+    .app-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 2.5rem;
+      min-height: 400px;
+      margin-bottom: 4rem;
+    }
+    .tool-view { display: none; animation: fadeIn 0.4s ease; }
+    .tool-view.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Forms */
+    .form-group { margin-bottom: 1.5rem; }
+    .form-group label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: #334155;
+    }
+    .input-field, textarea {
+      width: 100%;
+      padding: 0.875rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      transition: border-color 0.2s;
+    }
+    .input-field:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    /* File Upload */
+    .drop-zone {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 2rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: #f8fafc;
+    }
+    .drop-zone:hover { border-color: var(--primary); background: #eff6ff; }
+    .drop-zone.has-file { border-color: var(--success); background: #f0fdf4; }
+    .drop-zone input { display: none; }
+
+    .btn-action {
+      width: 100%;
+      padding: 1rem;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-action:hover { background: var(--primary-dark); }
+    .btn-download {
+      display: inline-block;
+      margin-top: 1rem;
+      padding: 0.75rem 1.5rem;
+      background: var(--success);
+      color: white;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-download:hover { background: #059669; }
+
+    /* Loader */
+    .loader {
+      display: none;
+      text-align: center;
+      padding: 2rem;
+    }
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid var(--primary);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 1rem;
+    }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    /* Result Cards */
+    .result-section { margin-bottom: 2rem; }
+    .result-section h3 { margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+
+    .info-card {
+      background: #f1f5f9;
+      padding: 1.5rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+    }
+    .info-card.strength { border-left: 4px solid var(--success); background: #f0fdf4; }
+    .info-card.weakness { border-left: 4px solid var(--danger); background: #fef2f2; }
+    .info-card.tip { border-left: 4px solid var(--primary); background: #eff6ff; }
+
+    /* Score Badge */
+    .score-badge {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: conic-gradient(var(--primary) calc(var(--score) * 1%), #e2e8f0 0);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.5rem;
+      position: relative;
+    }
+    .score-badge::before {
+      content: attr(data-score);
+      width: 100px;
+      height: 100px;
+      background: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    /* Job Recommendation Cards */
+    .job-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+    .job-tile {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.5rem;
+      transition: transform 0.2s;
+    }
+    .job-tile:hover { transform: translateY(-4px); border-color: var(--primary); }
+    .job-role { font-weight: 700; font-size: 1.1rem; color: var(--primary); margin-bottom: 0.5rem; }
+    .job-match {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+    .job-match.green { background: #d1fae5; color: #047857; }
+    .job-match.orange { background: #ffedd5; color: #c2410c; }
+    .job-match.red { background: #fee2e2; color: #b91c1c; }
+
+    /* Markdown styling */
+    .md-content ul { padding-left: 1.5rem; margin-bottom: 1rem; }
+    .md-content li { margin-bottom: 0.5rem; }
+    .md-content strong { color: var(--text-main); }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="wrapper nav-flex">
+      <div class="brand">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--primary)">
+          <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="16" y1="13" x2="8" y2="13"/>
+          <line x1="16" y1="17" x2="8" y2="17"/>
+          <line x1="10" y1="9" x2="8" y2="9"/>
+        </svg>
+        ResumeIQ <span>Pro</span>
+      </div>
+      <div style="font-size: 0.8rem; color: var(--text-muted);">AI-Powered Career Tools</div>
+    </div>
+  </header>
+
+  <div class="wrapper">
+    <section class="hero">
+      <h1>Optimize Your Career Path</h1>
+      <p>Upload your resume and job description to get an ATS match score, strengths & weaknesses analysis, and tailored suggestions.</p>
+    </section>
+
+    <div class="tool-selector">
+      <button class="tool-btn active" onclick="switchTool('ats')">
+        📊 ATS Scorer
+      </button>
+      <button class="tool-btn" onclick="switchTool('swot')">
+        🎯 Role Matcher
+      </button>
+      <button class="tool-btn" onclick="switchTool('jobs')">
+        🚀 Career Discovery
+      </button>
+    </div>
+
+    <div class="app-card">
+
+      <!-- ATS Tool -->
+      <div id="tool-ats" class="tool-view active">
+        <div class="form-group">
+          <h3>ATS Match Analyzer</h3>
+          <p style="color: var(--text-muted); margin-bottom: 1.5rem; font-size: 0.9rem;">
+            Get an ATS-style match score (0-100) and actionable feedback by comparing your resume to the job description.
+          </p>
+          <div class="drop-zone" id="drop-ats">
+            <input type="file" id="file-ats" accept=".pdf,.docx,.txt">
+            <p>📄 <strong>Click to Upload Resume</strong> (PDF, DOCX, TXT)</p>
+            <span id="name-ats" style="font-size: 0.8rem; color: var(--success);"></span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Job Description (Upload or Paste)</label>
+          <div class="drop-zone" id="drop-ats_jd">
+            <input type="file" id="file-ats_jd" accept=".pdf,.docx,.txt">
+            <p>📋 <strong>Click to Upload Job Description</strong> (PDF, DOCX, TXT)</p>
+            <span id="name-ats_jd" style="font-size: 0.8rem; color: var(--success);"></span>
+          </div>
+          <textarea id="text-ats_jd" class="input-field" rows="6" placeholder="Or paste the job description text here..."></textarea>
+        </div>
+        <button class="btn-action" onclick="comingSoon()">Get ATS Score</button>
+      </div>
+
+      <!-- SWOT Tool -->
+      <div id="tool-swot" class="tool-view">
+        <div class="form-group">
+          <h3>Target Role Analysis</h3>
+          <p style="color: var(--text-muted); margin-bottom: 1.5rem; font-size: 0.9rem;">
+            See your strengths and weaknesses for a specific job title.
+          </p>
+          <div class="drop-zone" id="drop-swot">
+            <input type="file" id="file-swot" accept=".pdf,.docx,.txt">
+            <p>📄 <strong>Click to Upload Resume</strong></p>
+            <span id="name-swot" style="font-size: 0.8rem; color: var(--success);"></span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Target Job Title / Description</label>
+          <input type="text" id="role-input" class="input-field" placeholder="e.g. Senior React Developer or paste a short description">
+        </div>
+        <button class="btn-action" onclick="comingSoon()">Analyze Fit</button>
+      </div>
+
+      <!-- Jobs Tool -->
+      <div id="tool-jobs" class="tool-view">
+        <div class="form-group">
+          <h3>Career Pathfinder</h3>
+          <p style="color: var(--text-muted); margin-bottom: 1.5rem; font-size: 0.9rem;">
+            Let AI suggest best roles based on your current skills.
+          </p>
+          <div class="drop-zone" id="drop-jobs">
+            <input type="file" id="file-jobs" accept=".pdf,.docx,.txt">
+            <p>📄 <strong>Click to Upload Resume</strong></p>
+            <span id="name-jobs" style="font-size: 0.8rem; color: var(--success);"></span>
+          </div>
+        </div>
+        <button class="btn-action" onclick="comingSoon()">Find Matching Roles</button>
+      </div>
+
+      <div id="loader" class="loader">
+        <div class="spinner"></div>
+        <p id="loader-text">Analyzing...</p>
+      </div>
+
+      <div id="results-area" class="results-container">
+        <div id="results-content"></div>
+      </div>
+
+    </div>
+  </div>
+
+  
+<script>
+function switchTool(toolId) {
+  document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+  if (window.event && window.event.currentTarget) {
+    window.event.currentTarget.classList.add('active');
+  }
+  document.querySelectorAll('.tool-view').forEach(v => v.classList.remove('active'));
+  document.getElementById(`tool-${toolId}`).classList.add('active');
+}
+
+function comingSoon(){
+  alert("Feature coming in the next development milestone.");
+}
+</script>
+
+</body>
+</html>
