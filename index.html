@@ -343,7 +343,7 @@
           </div>
           <textarea id="text-ats_jd" class="input-field" rows="6" placeholder="Or paste the job description text here..."></textarea>
         </div>
-        <button class="btn-action" onclick="comingSoon()">Get ATS Score</button>
+        <button class="btn-action" onclick="analyzeATS()">Get ATS Score</button>
       </div>
 
       <!-- SWOT Tool -->
@@ -363,7 +363,7 @@
           <label>Target Job Title / Description</label>
           <input type="text" id="role-input" class="input-field" placeholder="e.g. Senior React Developer or paste a short description">
         </div>
-        <button class="btn-action" onclick="comingSoon()">Analyze Fit</button>
+        <button class="btn-action" onclick="analyzeSWOT()">Analyze Fit</button>
       </div>
 
       <!-- Jobs Tool -->
@@ -379,7 +379,7 @@
             <span id="name-jobs" style="font-size: 0.8rem; color: var(--success);"></span>
           </div>
         </div>
-        <button class="btn-action" onclick="comingSoon()">Find Matching Roles</button>
+        <button class="btn-action" onclick="analyzeJobs()">Find Matching Roles</button>
       </div>
 
       <div id="loader" class="loader">
@@ -394,21 +394,98 @@
     </div>
   </div>
 
-  
-<script>
-function switchTool(toolId) {
-  document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
-  if (window.event && window.event.currentTarget) {
-    window.event.currentTarget.classList.add('active');
-  }
-  document.querySelectorAll('.tool-view').forEach(v => v.classList.remove('active'));
-  document.getElementById(`tool-${toolId}`).classList.add('active');
-}
+  <script>
+    /* CONFIGURATION */
+    const API_KEY = "Insert your OpenAI API key"; // Insert your OpenAI API key
+    const API_URL = "https://api.openai.com/v1/chat/completions";
 
-function comingSoon(){
-  alert("Feature coming in the next development milestone.");
+    // PDF.js Worker
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.10.377/pdf.worker.min.js';
+
+    // Global State
+    const fileData = {
+      ats: null,
+      ats_jd: null,
+      swot: null,
+      jobs: null
+    };
+
+    /* UI Logic */
+    function switchTool(toolId) {
+      document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+      event.currentTarget.classList.add('active');
+      document.querySelectorAll('.tool-view').forEach(v => v.classList.remove('active'));
+      document.getElementById(`tool-${toolId}`).classList.add('active');
+      document.getElementById('results-area').classList.remove('visible');
+    }
+
+    // Setup Drag & Drop and File Inputs
+    ['ats','ats_jd','swot','jobs'].forEach(type => {
+      const dropZone = document.getElementById(`drop-${type}`);
+      const input = document.getElementById(`file-${type}`);
+      const nameSpan = document.getElementById(`name-${type}`);
+
+      if (dropZone) {
+        dropZone.addEventListener('click', () => input.click());
+        input.addEventListener('change', async (e) => {
+          if (e.target.files[0]) {
+            const file = e.target.files[0];
+            nameSpan.textContent = "✓ " + file.name;
+            dropZone.classList.add('has-file');
+            try {
+              const text = await extractText(file);
+              fileData[type] = text;
+            } catch (err) {
+              alert("Error parsing file. Please try a standard PDF or DOCX.");
+              console.error(err);
+            }
+          }
+        });
+        dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.style.background = '#eff6ff'; });
+        dropZone.addEventListener('dragleave', (e) => { e.preventDefault(); dropZone.style.background = ''; });
+        dropZone.addEventListener('drop', (e) => {
+          e.preventDefault();
+          input.files = e.dataTransfer.files;
+          input.dispatchEvent(new Event('change'));
+        });
+      }
+    });
+
+    /* File Parsing */
+    async function extractText(file) {
+      const ext = file.name.split('.').pop().toLowerCase();
+      if (ext === 'pdf') {
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        let text = '';
+        for (let i = 1; i <= pdf.numPages; i++) {
+          const page = await pdf.getPage(i);
+          const content = await page.getTextContent();
+          text += content.items.map(item => item.str).join(' ') + '\n';
+        }
+        return text;
+      } else if (ext === 'docx') {
+        const arrayBuffer = await file.arrayBuffer();
+        const zip = new PizZip(arrayBuffer);
+        const doc = new docxtemplater(zip, { paragraphLoop: true, linebreaks: true });
+        return doc.getFullText();
+      } else if (ext === 'txt') {
+        return await file.text();
+      }
+      throw new Error("Unsupported file type");
+    }
+
+    
+/* Placeholder actions for next milestone */
+function analyzeATS(){
+  alert("ATS evaluation will be added in Commit 3.");
+}
+function analyzeSWOT(){
+  alert("Role analysis will be added in Commit 4.");
+}
+function analyzeJobs(){
+  alert("Career recommendation will be added in Commit 5.");
 }
 </script>
-
 </body>
 </html>
