@@ -4,12 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ATS Match Analyzer</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.10.377/pdf.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pizzip/3.1.5/pizzip.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/docxtemplater/3.21.2/docxtemplater.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-
   <style>
     :root {
       --primary: #2563eb; /* Professional Blue */
@@ -193,94 +187,20 @@
     }
     .btn-download:hover { background: #059669; }
 
-    /* Loader */
-    .loader {
-      display: none;
-      text-align: center;
-      padding: 2rem;
-    }
-    .spinner {
-      width: 40px;
-      height: 40px;
-      border: 4px solid #f3f3f3;
-      border-top: 4px solid var(--primary);
-      border-radius: 50%;
-      animation: spin 1s linear infinite;
-      margin: 0 auto 1rem;
-    }
-    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
-    /* Result Cards */
-    .result-section { margin-bottom: 2rem; }
-    .result-section h3 { margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
-
-    .info-card {
-      background: #f1f5f9;
-      padding: 1.5rem;
-      border-radius: 8px;
-      margin-bottom: 1rem;
+    #report {overflow-wrap:anywhere; scroll-margin-top:90px}
+    article {margin:1rem 0;padding:1rem;background:#f1f5f9;border-radius:12px}
+    progress {width:100%;accent-color:var(--primary)}
+    textarea {margin-top:12px}
+    button:disabled {opacity:.6}
+    .btn-download {background:#047857}
+    @media(max-width:600px){
+      .app-card,.drop-zone {padding:1rem}
+      .hero {padding:1.5rem 0}
+      .hero h1 {font-size:1.7rem}
+      .tool-btn {padding:.55rem}
+      .tool-selector {gap:.4rem}
     }
-    .info-card.strength { border-left: 4px solid var(--success); background: #f0fdf4; }
-    .info-card.weakness { border-left: 4px solid var(--danger); background: #fef2f2; }
-    .info-card.tip { border-left: 4px solid var(--primary); background: #eff6ff; }
-
-    /* Score Badge */
-    .score-badge {
-      width: 120px;
-      height: 120px;
-      border-radius: 50%;
-      background: conic-gradient(var(--primary) calc(var(--score) * 1%), #e2e8f0 0);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 0 auto 1.5rem;
-      position: relative;
-    }
-    .score-badge::before {
-      content: attr(data-score);
-      width: 100px;
-      height: 100px;
-      background: white;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 2rem;
-      font-weight: 800;
-      color: var(--text-main);
-    }
-
-    /* Job Recommendation Cards */
-    .job-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 1.5rem;
-    }
-    .job-tile {
-      background: white;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 1.5rem;
-      transition: transform 0.2s;
-    }
-    .job-tile:hover { transform: translateY(-4px); border-color: var(--primary); }
-    .job-role { font-weight: 700; font-size: 1.1rem; color: var(--primary); margin-bottom: 0.5rem; }
-    .job-match {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 4px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      margin-bottom: 1rem;
-    }
-    .job-match.green { background: #d1fae5; color: #047857; }
-    .job-match.orange { background: #ffedd5; color: #c2410c; }
-    .job-match.red { background: #fee2e2; color: #b91c1c; }
-
-    /* Markdown styling */
-    .md-content ul { padding-left: 1.5rem; margin-bottom: 1rem; }
-    .md-content li { margin-bottom: 0.5rem; }
-    .md-content strong { color: var(--text-main); }
   </style>
 </head>
 <body>
@@ -297,24 +217,24 @@
         </svg>
         ResumeIQ <span>Pro</span>
       </div>
-      <div style="font-size: 0.8rem; color: var(--text-muted);">AI-Powered Career Tools</div>
+      <div style="font-size: 0.8rem; color: var(--text-muted);">Local analysis</div>
     </div>
   </header>
 
   <div class="wrapper">
     <section class="hero">
-      <h1>Optimize Your Career Path</h1>
-      <p>Upload your resume and job description to get an ATS match score, strengths & weaknesses analysis, and tailored suggestions.</p>
+      <h1>How well does your resume match?</h1>
+      <p>Compare skills, spot gaps and explore roles. Documents stay in this browser.</p>
     </section>
 
     <div class="tool-selector">
-      <button class="tool-btn active" onclick="switchTool('ats')">
+      <button class="tool-btn active">
         📊 ATS Scorer
       </button>
-      <button class="tool-btn" onclick="switchTool('swot')">
+      <button class="tool-btn">
         🎯 Role Matcher
       </button>
-      <button class="tool-btn" onclick="switchTool('jobs')">
+      <button class="tool-btn">
         🚀 Career Discovery
       </button>
     </div>
@@ -326,24 +246,24 @@
         <div class="form-group">
           <h3>ATS Match Analyzer</h3>
           <p style="color: var(--text-muted); margin-bottom: 1.5rem; font-size: 0.9rem;">
-            Get an ATS-style match score (0-100) and actionable feedback by comparing your resume to the job description.
+            See the percentage of recognized job skills mentioned in each resume. This is an estimate, not an employer ATS score.
           </p>
           <div class="drop-zone" id="drop-ats">
-            <input type="file" id="file-ats" accept=".pdf,.docx,.txt">
-            <p>📄 <strong>Click to Upload Resume</strong> (PDF, DOCX, TXT)</p>
+            <input type="file" multiple id="file-ats" accept=".pdf,.docx,.txt">
+            <p>📄 <strong>Choose up to 10 resumes</strong> (PDF, DOCX, TXT)</p>
             <span id="name-ats" style="font-size: 0.8rem; color: var(--success);"></span>
           </div>
         </div>
         <div class="form-group">
-          <label>Job Description (Upload or Paste)</label>
+          <label for="text-ats_jd">Job Description (Upload or Paste)</label>
           <div class="drop-zone" id="drop-ats_jd">
             <input type="file" id="file-ats_jd" accept=".pdf,.docx,.txt">
             <p>📋 <strong>Click to Upload Job Description</strong> (PDF, DOCX, TXT)</p>
             <span id="name-ats_jd" style="font-size: 0.8rem; color: var(--success);"></span>
           </div>
-          <textarea id="text-ats_jd" class="input-field" rows="6" placeholder="Or paste the job description text here..."></textarea>
+          <textarea id="text-ats_jd" class="input-field" rows="6" placeholder="Paste job requirements or review uploaded text here"></textarea>
         </div>
-        <button class="btn-action" onclick="analyzeATS()">Get ATS Score</button>
+        <button class="btn-action">Compare skills</button>
       </div>
 
       <!-- SWOT Tool -->
@@ -360,10 +280,10 @@
           </div>
         </div>
         <div class="form-group">
-          <label>Target Job Title / Description</label>
+          <label for="role-input">Target Job Title / Description</label>
           <input type="text" id="role-input" class="input-field" placeholder="e.g. Senior React Developer or paste a short description">
         </div>
-        <button class="btn-action" onclick="analyzeSWOT()">Analyze Fit</button>
+        <button class="btn-action">Analyze Fit</button>
       </div>
 
       <!-- Jobs Tool -->
@@ -371,7 +291,7 @@
         <div class="form-group">
           <h3>Career Pathfinder</h3>
           <p style="color: var(--text-muted); margin-bottom: 1.5rem; font-size: 0.9rem;">
-            Let AI suggest best roles based on your current skills.
+            Explore up to three role profiles based on the skills in your resume.
           </p>
           <div class="drop-zone" id="drop-jobs">
             <input type="file" id="file-jobs" accept=".pdf,.docx,.txt">
@@ -379,113 +299,14 @@
             <span id="name-jobs" style="font-size: 0.8rem; color: var(--success);"></span>
           </div>
         </div>
-        <button class="btn-action" onclick="analyzeJobs()">Find Matching Roles</button>
+        <button class="btn-action">Find Matching Roles</button>
       </div>
 
-      <div id="loader" class="loader">
-        <div class="spinner"></div>
-        <p id="loader-text">Analyzing...</p>
-      </div>
 
-      <div id="results-area" class="results-container">
-        <div id="results-content"></div>
-      </div>
-
+      <section id="report" tabindex="-1" aria-live="polite"></section>
     </div>
   </div>
-
-  <script>
-    /* CONFIGURATION */
-    const API_KEY = "Insert your OpenAI API key"; // Insert your OpenAI API key
-    const API_URL = "https://api.openai.com/v1/chat/completions";
-
-    // PDF.js Worker
-    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.10.377/pdf.worker.min.js';
-
-    // Global State
-    const fileData = {
-      ats: null,
-      ats_jd: null,
-      swot: null,
-      jobs: null
-    };
-
-    /* UI Logic */
-    function switchTool(toolId) {
-      document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
-      event.currentTarget.classList.add('active');
-      document.querySelectorAll('.tool-view').forEach(v => v.classList.remove('active'));
-      document.getElementById(`tool-${toolId}`).classList.add('active');
-      document.getElementById('results-area').classList.remove('visible');
-    }
-
-    // Setup Drag & Drop and File Inputs
-    ['ats','ats_jd','swot','jobs'].forEach(type => {
-      const dropZone = document.getElementById(`drop-${type}`);
-      const input = document.getElementById(`file-${type}`);
-      const nameSpan = document.getElementById(`name-${type}`);
-
-      if (dropZone) {
-        dropZone.addEventListener('click', () => input.click());
-        input.addEventListener('change', async (e) => {
-          if (e.target.files[0]) {
-            const file = e.target.files[0];
-            nameSpan.textContent = "✓ " + file.name;
-            dropZone.classList.add('has-file');
-            try {
-              const text = await extractText(file);
-              fileData[type] = text;
-            } catch (err) {
-              alert("Error parsing file. Please try a standard PDF or DOCX.");
-              console.error(err);
-            }
-          }
-        });
-        dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.style.background = '#eff6ff'; });
-        dropZone.addEventListener('dragleave', (e) => { e.preventDefault(); dropZone.style.background = ''; });
-        dropZone.addEventListener('drop', (e) => {
-          e.preventDefault();
-          input.files = e.dataTransfer.files;
-          input.dispatchEvent(new Event('change'));
-        });
-      }
-    });
-
-    /* File Parsing */
-    async function extractText(file) {
-      const ext = file.name.split('.').pop().toLowerCase();
-      if (ext === 'pdf') {
-        const arrayBuffer = await file.arrayBuffer();
-        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-        let text = '';
-        for (let i = 1; i <= pdf.numPages; i++) {
-          const page = await pdf.getPage(i);
-          const content = await page.getTextContent();
-          text += content.items.map(item => item.str).join(' ') + '\n';
-        }
-        return text;
-      } else if (ext === 'docx') {
-        const arrayBuffer = await file.arrayBuffer();
-        const zip = new PizZip(arrayBuffer);
-        const doc = new docxtemplater(zip, { paragraphLoop: true, linebreaks: true });
-        return doc.getFullText();
-      } else if (ext === 'txt') {
-        return await file.text();
-      }
-      throw new Error("Unsupported file type");
-    }
-
-    
-/* Placeholder actions for next milestone */
-function analyzeATS(){
-  alert("ATS evaluation will be added in Commit 3.");
-}
-function analyzeSWOT(){
-  alert("Role analysis will be added in Commit 4.");
-}
-function analyzeJobs(){
-  alert("Career recommendation will be added in Commit 5.");
-}
-</script>
+  <script src="match.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
